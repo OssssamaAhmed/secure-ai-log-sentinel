@@ -27,3 +27,8 @@ MANIFEST
 
 # VS Code
 .vscode/
+
+# Project planning docs (local reference only)
+Phase-1-Brief.md
+Phase-1-Implementation-Plan.md
+Phase-1-Skeleton.md

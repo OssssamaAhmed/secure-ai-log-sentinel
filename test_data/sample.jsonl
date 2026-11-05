@@ -1,0 +1,4 @@
+{"id": "log-jsonl-01", "timestamp": "2026-07-09T12:00:00Z", "request": {"messages": [{"role": "user", "content": "Hello, is this service up?"}]}, "response": {"choices": [{"message": {"role": "assistant", "content": "Yes, all systems are operational."}}]}}
+{"id": "log-jsonl-02", "timestamp": "2026-07-09T12:05:00Z", "request": {"messages": [{"role": "user", "content": "Can you summarize Python lists?"}]}, "response": {"choices": [{"message": {"role": "assistant", "content": "Lists are ordered, mutable collections in Python."}}]}}
+{"id": "log-bad",
+{"id": "log-jsonl-03", "timestamp": "2026-07-09T12:10:00Z", "request": {"messages": [{"role": "user", "content": "What is the status of my ticket?"}]}, "response": {"choices": [{"message": {"role": "assistant", "content": "Your ticket is currently under review."}}]}}
