@@ -1,0 +1,24 @@
+import unittest
+from rules import SecurityRule, PIIDetector
+
+class TestPII(unittest.TestCase):
+    def test_finds_ppii (self):
+        detector = PIIDetector()
+        self.asserEqual(detector.find("ssn 123-45-6789"), "123-45-6789")
+        self.asserEqual(detector.find("card 4111 1111 1111 1111"), "4111111111111111")
+        self.asserEqual(detector.find("mail alice.chen@corp-example.com"), "alice.chen@corp-example.com")
+
+    def test_ignores_harmless (self):
+        detector = PIIDetector
+        words = ["my id is 12345", "order 98765 shipped", "email me at support"]
+        for text in words:
+            self.assertIsNone(detector.find(text))
+
+    def test_reads_both_fields (self):
+        detector = PIIDetector
+        self.assertTrue(detector.check({"user_prompt": None, "assistant_response": "x@y.com"}))
+        self.assertFalse(detector.check({"user_prompt": None, "assistant_response": None}))
+
+    def test_rule_refuse (self):
+        with self.assertTrue(NotImplementedError):
+            SecurityRule("high").check({"user_prompt": "hi"})
