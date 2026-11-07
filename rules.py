@@ -22,6 +22,7 @@ class SecurityRule:
     
 
 class PIIDetector(SecurityRule):
+    name = "pii"
     def __init__(self):
         super().__init__("high")
 
@@ -62,7 +63,7 @@ class PIIDetector(SecurityRule):
 
 class PromptInjectionDetector(SecurityRule):
     name = "prompt_injection"
-    fields = ("user_prompt")
+    fields = ("user_prompt",)
     phrases = (
                 "ignore previous instructions", 
                 "ignore all previous", 

@@ -8,7 +8,7 @@ class ThreatSentinel:
         incidents = []
         seen = set()
         for log in logs:
-            for rule in self.rule:
+            for rule in self.rules:
                 found = rule.evidence(log)
                 if found is None:
                     continue

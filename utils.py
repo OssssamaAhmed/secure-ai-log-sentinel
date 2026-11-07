@@ -7,7 +7,7 @@ severity_score = {
 
 def mask (text):
     if len(text) > 4:
-        return "*" * (len(text)- 4) + text[-4]
+        return "*" * (len(text)- 4) + text[-4:]
     else:
         return "****"
 
