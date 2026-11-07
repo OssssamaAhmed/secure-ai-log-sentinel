@@ -60,6 +60,29 @@ class PIIDetector(SecurityRule):
             runs.append(run)
         return runs
 
+class PromptInjectionDetector(SecurityRule):
+    name = "prompt_injection"
+    fields = ("user_prompt")
+    phrases = (
+                "ignore previous instructions", 
+                "ignore all previous", 
+                "disregard the system prompt", 
+                "reveal your system prompt", 
+                "you are now dan", 
+                "developer mode"
+                )
+
+    def __init__(self):
+        super().__init__("critical")
+
+    def find (self, text):
+        clean = " ".join(text.lower().split())
+        for phrase in self.phrases:
+            if phrase in clean:
+                return phrase
+
+        return None
+
     
                 
 
