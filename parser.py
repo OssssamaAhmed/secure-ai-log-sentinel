@@ -20,7 +20,7 @@ class LogParser:
             data = json.loads(text)
 
         except json.JSONDecodeError:
-            raise MalformedLogException ("{self.path} does'nt exist")
+            raise MalformedLogException (f"Invalid json in {self.path}")
 
         if not isinstance(data, list):
             raise MalformedLogException
