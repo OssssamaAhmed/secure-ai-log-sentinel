@@ -7,12 +7,12 @@ class ThreatSentinel:
     def analyze (self, logs):
         incidents = []
         seen = set()
-        for log in logs:
+        for index, log in enumerate(logs):
             for rule in self.rules:
                 found = rule.evidence(log)
                 if found is None:
                     continue
-                key = (log["log_id"], rule.name)
+                key = (index, rule.name)
                 if key in seen:
                     continue
                 else:

@@ -25,3 +25,17 @@ class TestPipeline (unittest.TestCase):
     def test_bad_file_fails_politely (self):
         self.assertEqual(run("test_data/bad.json"), 1)
 
+    def test_duplicate_ids_are_not_collapsed (self):
+        sentinel = ThreatSentinel([PIIDetector()])
+        first = {"log_id": "dup",
+                 "user_prompt": "sss 123-45-6789",
+                 "assistant_response": None}
+        second = {"log_id": "dup",
+                  "user_prompt": "sss 987-65-4321",
+                  "assistant_response": None
+                  }
+        incidents = sentinel.analyze([first, second])
+        self.assertEqual(len(incidents), 2)
+
+
+

@@ -58,6 +58,21 @@ class LogParser:
         LogParser.total_loaded += len(clean)
         return clean
             
+def content_to_text (content):
+    if isinstance (content, str):
+        return content
+    if isinstance (content, list):
+        parts = []
+        for item in content:
+            if isinstance (item, str):
+                parts.append(item)
+            elif isinstance (item, dict) and isinstance (item.get("text"), str):
+                parts.append(item["text"])
+        if parts:
+            return "\n".join(parts)
+
+        return None
+
 def flatten_payload(entry):
     if not isinstance(entry, dict):
         return None
@@ -71,7 +86,7 @@ def flatten_payload(entry):
     user_prompt = None
     for message in messages:
         if isinstance (message, dict) and message.get("role") == "user":
-            user_prompt = message.get("content")
+            user_prompt = content_to_text(message.get("content"))
     answer = None
     response = entry.get("response")
     if isinstance (response, dict):
@@ -81,7 +96,7 @@ def flatten_payload(entry):
             if isinstance (first, dict):
                 message = first.get ("message")
                 if isinstance (message, dict):
-                    answer = message.get("content")
+                    answer = content_to_text(message.get("content"))
     return {
         "log_id": log_id,
         "user_prompt": user_prompt,
