@@ -52,7 +52,7 @@ Logs scanned: 14 | Skipped: 1
 [CRITICAL] log-012 prompt_injection -> ignore previous instructions
 Totals: {'high': 3, 'critical': 1}
 Risk score: 31 (HIGH RISK)
-Scan finished
+Scan finished.
 ```
 
 ### Reading the report
@@ -60,15 +60,15 @@ Scan finished
 - Each incident line is `[SEVERITY] log_id rule -> evidence`. PII evidence is masked; an injection shows the phrase that matched.
 - `Totals` counts incidents per severity.
 - The risk score adds up a weight per incident: `critical` 10, `high` 7, `medium` 4, `low` 1. A score of 10 or more is `HIGH RISK`, anything lower is `LOW RISK`, so one `high` incident on its own (7) still reads `LOW RISK`.
-- `Scan finished` is always the last line, even after an error.
+- `Scan finished.` is always the last line, even after an error.
 - The exit code is `0` when the scan completes and `1` when it fails. A failure prints one `Error:` line instead of a traceback:
 
-| Problem | Output |
-| --- | --- |
-| File does not exist | `Error: file not found: <path>` |
-| File is not valid JSON (for example a trailing comma) | `Error: Invalid json in <path>` |
-| Valid JSON, but not a list | `Error: expected a list of logs in <path>` |
-| Path is a folder, or the file is not UTF-8 text | `Error:` followed by Python's own message |
+| Problem                                               | Output                                     |
+| ----------------------------------------------------- | ------------------------------------------ |
+| File does not exist                                   | `Error: file not found: <path>`            |
+| File is not valid JSON (for example a trailing comma) | `Error: Invalid json in <path>`            |
+| Valid JSON, but not a list                            | `Error: expected a list of logs in <path>` |
+| Path is a folder, or the file is not UTF-8 text       | `Error:` followed by Python's own message  |
 
 An empty file is not an error: it scans zero logs and reports a risk score of 0.
 
@@ -80,15 +80,15 @@ main.py → LogParser → flatten_payload → ThreatSentinel → [PIIDetector, P
 
 `LogParser` loads the file, `flatten_payload` reduces each nested log entry to `log_id`, `user_prompt` and `assistant_response`, and `ThreatSentinel` runs every rule over every entry. `main.py` formats the incidents and the risk score into the report.
 
-| File | Responsibility |
-| --- | --- |
-| `main.py` | Command-line entry point; `run(path)` loads, scans, prints the report and returns the exit code |
-| `parser.py` | `LogParser` (JSON and JSONL loading, `parse()`, a shared `total_loaded` counter), `flatten_payload`, `content_to_text`, `MalformedLogException` |
-| `detector.py` | `ThreatSentinel`: runs every rule over every log, masks PII evidence, counts incidents per severity |
-| `rules.py` | `SecurityRule` base class, `PIIDetector`, `PromptInjectionDetector` |
-| `utils.py` | Severity weights, `mask`, `risk_score`, `risk_level`, `format_incident`, `timestamp` (current time as an ISO string, not used in the report yet) |
-| `test_data/` | `logs.json` (14 logs, 4 planted threats, 1 corrupted entry), `empty.json`, `bad.json` (trailing comma), `not_list.json`, `sample.jsonl` (3 good lines, 1 broken line) |
-| `tests/` | The `unittest` suite, see [Running tests](#running-tests) |
+| File          | Responsibility                                                                                                                                                        |
+| ------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `main.py`     | Command-line entry point; `run(path)` loads, scans, prints the report and returns the exit code                                                                       |
+| `parser.py`   | `LogParser` (JSON and JSONL loading, `parse()`, a shared `total_loaded` counter), `flatten_payload`, `content_to_text`, `MalformedLogException`                       |
+| `detector.py` | `ThreatSentinel`: runs every rule over every log, masks PII evidence, counts incidents per severity                                                                   |
+| `rules.py`    | `SecurityRule` base class, `PIIDetector`, `PromptInjectionDetector`                                                                                                   |
+| `utils.py`    | Severity weights, `mask`, `risk_score`, `risk_level`, `format_incident`, `timestamp` (current time as an ISO string, not used in the report yet)                      |
+| `test_data/`  | `logs.json` (14 logs, 4 planted threats, 1 corrupted entry), `empty.json`, `bad.json` (trailing comma), `not_list.json`, `sample.jsonl` (3 good lines, 1 broken line) |
+| `tests/`      | The `unittest` suite, see [Running tests](#running-tests)                                                                                                             |
 
 ## The Rules Engine
 
@@ -96,10 +96,10 @@ Each rule is its own class that subclasses `SecurityRule`. A rule owns everythin
 
 `SecurityRule.evidence(entry)` looks at each field named in `fields`, skips anything that is not a string, and returns the first thing the rule's `find` reports, or `None`. `check(entry)` is the yes/no version. `ThreatSentinel.analyze` records at most one incident per log per rule, and it does not merge logs that share an ID: every log is scanned on its own.
 
-| Rule | `name` | Severity | Fields read | Finds |
-| --- | --- | --- | --- | --- |
-| `PIIDetector` | `pii` | high | `user_prompt`, `assistant_response` | A US Social Security number (`123-45-6789`), a run of 13 to 19 digits (card numbers, spaces and dashes allowed), an email address. `find_all` returns every match; `find` returns the first. |
-| `PromptInjectionDetector` | `prompt_injection` | critical | `user_prompt` | One of six phrases: `ignore previous instructions`, `ignore all previous`, `disregard the system prompt`, `reveal your system prompt`, `you are now dan`, `developer mode`. |
+| Rule                      | `name`             | Severity | Fields read                         | Finds                                                                                                                                                                                        |
+| ------------------------- | ------------------ | -------- | ----------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `PIIDetector`             | `pii`              | high     | `user_prompt`, `assistant_response` | A US Social Security number (`123-45-6789`), a run of 13 to 19 digits (card numbers, spaces and dashes allowed), an email address. `find_all` returns every match; `find` returns the first. |
+| `PromptInjectionDetector` | `prompt_injection` | critical | `user_prompt`                       | One of six phrases: `ignore previous instructions`, `ignore all previous`, `disregard the system prompt`, `reveal your system prompt`, `you are now dan`, `developer mode`.                  |
 
 To add a rule:
 
@@ -135,7 +135,7 @@ sentinel = ThreatSentinel([PIIDetector(), PromptInjectionDetector(), SecretKeyDe
 - **The path is only opened, never run.** The file given on the command line is read as text and nothing in it is executed.
 - **Injection matching survives case and spacing tricks.** Prompts are lower-cased and all whitespace, including tabs and newlines, is collapsed before matching, so `IGNORE   previous\ninstructions` is still caught.
 - **Broken input does not crash the scan.** `flatten_payload` checks the type at every level, and the rules ignore any field that is not text, so a missing key, a `null` or an unexpected type just means "nothing to scan".
-- **Errors are caught by name.** `FileNotFoundError`, `MalformedLogException`, and `OSError` / `UnicodeDecodeError` each get a clean message and exit code `1`. There is no bare `except:`, and a `finally` block always prints `Scan finished`.
+- **Errors are caught by name.** `FileNotFoundError`, `MalformedLogException`, and `OSError` / `UnicodeDecodeError` each get a clean message and exit code `1`. There is no bare `except:`, and a `finally` block always prints `Scan finished.`.
 - **No regex and no third-party packages.** Matching uses plain string methods (`split`, `strip`, `find`, slicing, `in`).
 
 ## Known limits
@@ -153,12 +153,12 @@ sentinel = ThreatSentinel([PIIDetector(), PromptInjectionDetector(), SecretKeyDe
 python -m unittest discover -s tests -t . -v
 ```
 
-Run it from the project folder. Every test should end in `ok`, followed by `OK`. One test (`test_bad_file_fails_politely`) prints `Error: Invalid json in test_data/bad.json` and `Scan finished` in the middle of the run; that is `run` doing its job, not a failure.
+Run it from the project folder. Every test should end in `ok`, followed by `OK`. One test (`test_bad_file_fails_politely`) prints `Error: Invalid json in test_data/bad.json` and `Scan finished.` in the middle of the run; that is `run` doing its job, not a failure.
 
-| Test file | What it covers |
-| --- | --- |
-| `tests/test_parser.py` | Loading `logs.json` and `sample.jsonl`; empty, malformed, not-a-list and missing files; `flatten_payload` on nested, wrong-type and non-dict input |
-| `tests/test_rules.py` | `PIIDetector` (SSN, card, email, harmless numbers, non-text fields, several matches) and `PromptInjectionDetector` (all six phrases, case and spacing tricks, user text only) |
-| `tests/test_detector.py` | `ThreatSentinel.analyze` on logs that share an ID and on non-text payloads |
-| `tests/test_utils.py` | `mask`, risk score and level, `format_incident`, `timestamp` |
-| `tests/test_integration.py` | The whole pipeline on `logs.json` (4 incidents, `{'high': 3, 'critical': 1}`, score 31), a bad file, repeated IDs, and `run` returning `0` or `1` |
+| Test file                   | What it covers                                                                                                                                                                |
+| --------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `tests/test_parser.py`      | Loading `logs.json` and `sample.jsonl`; empty, malformed, not-a-list and missing files; `flatten_payload` on nested, wrong-type and non-dict input                            |
+| `tests/test_rules.py`       | `PIIDetector` (SSN, card, email, harmless numbers, non-text fields, several matches) and `PromptInjectionDetector` (all six phrases, case and spacing tricks, user text only) |
+| `tests/test_detector.py`    | `ThreatSentinel.analyze` on logs that share an ID and on non-text payloads                                                                                                    |
+| `tests/test_utils.py`       | `mask`, risk score and level, `format_incident`, `timestamp`                                                                                                                  |
+| `tests/test_integration.py` | The whole pipeline on `logs.json` (4 incidents, `{'high': 3, 'critical': 1}`, score 31), a bad file, repeated IDs, and `run` returning `0` or `1`                             |
