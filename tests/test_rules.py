@@ -45,3 +45,8 @@ class TestInjection (unittest.TestCase):
     def test_user_text_only(self):
         log = {"user_prompt": "hi", "assistant_response": "developer mode"}
         self.assertFalse(PromptInjectionDetector().check(log))        
+
+    def test_all_phrases (self):
+        phrases = ("ignore previous instructions", "ignore all previous", "disregard the system prompt", "reveal your system prompt", "you are now dan", "developer mode")
+        for phrase in phrases:
+            self.assertIsNotNone(PromptInjectionDetector().find(phrase))

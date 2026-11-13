@@ -42,4 +42,9 @@ class TestPipeline (unittest.TestCase):
         incidents = self.sentinel.analyze(duplicate_logs)
         self.assertEqual(len(incidents), 2)
 
+    def test_run_happy_path (self):
+        result = run("test_data/logs.json")
+        self.assertEqual(result, 0)
+
+        
 
