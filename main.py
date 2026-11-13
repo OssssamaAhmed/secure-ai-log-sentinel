@@ -32,7 +32,7 @@ def run(path):
         print (f"Error: {err}")
         return 1
     finally:
-        print ("Scan finished")
+        print("Scan finished")
 
 if __name__ == "__main__":
     if len(sys.argv) > 1:
