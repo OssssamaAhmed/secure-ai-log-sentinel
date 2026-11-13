@@ -4,14 +4,12 @@ from detector import ThreatSentinel
 from rules import PromptInjectionDetector, PIIDetector
 from utils import risk_score, format_incident, risk_level
 
+
 def run(path):
     try:
         parser = LogParser(path)
         logs = parser.parse()
-        sentinel = ThreatSentinel([
-                                    PIIDetector(),
-                                    PromptInjectionDetector()
-                                                             ])
+        sentinel = ThreatSentinel([PIIDetector(), PromptInjectionDetector()])
         incidents = sentinel.analyze(logs)
 
         print(f"SALSA scan: {path}")
@@ -33,6 +31,7 @@ def run(path):
         return 1
     finally:
         print("Scan finished.")
+
 
 if __name__ == "__main__":
     if len(sys.argv) > 1:

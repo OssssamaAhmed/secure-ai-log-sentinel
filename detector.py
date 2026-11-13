@@ -1,12 +1,13 @@
 from utils import mask
 
+
 class ThreatSentinel:
     def __init__(self, rules):
         self.rules = rules
 
     def analyze(self, logs):
         incidents = []
-        for log in (logs):
+        for log in logs:
             for rule in self.rules:
                 found = rule.evidence(log)
                 if found is None:

@@ -7,11 +7,13 @@ severity_score = {
     "low": 1
 }
 
+
 def mask(text):
     if len(text) > 4:
         return "*" * (len(text) - 4) + text[-4:]
     else:
         return "****"
+
 
 def risk_score(incidents):
     total = 0
@@ -20,14 +22,20 @@ def risk_score(incidents):
 
     return total
 
+
 def risk_level(score):
     if score >= 10:
         return "HIGH RISK"
     else:
         return "LOW RISK"
 
+
 def format_incident(incident):
-    return f"[{incident['severity'].upper()}] {incident['log_id']} {incident['rule']} -> {incident['evidence']}"
+    return (
+        f"[{incident['severity'].upper()}] {incident['log_id']} "
+        f"{incident['rule']} -> {incident['evidence']}"
+    )
+
 
 def timestamp():
     return datetime.datetime.now().isoformat()

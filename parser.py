@@ -1,16 +1,19 @@
 import json
 
+
 class MalformedLogException(Exception):
     pass
 
+
 class LogParser:
     total_loaded = 0
-    def __init__ (self, path):
+
+    def __init__(self, path):
         self.path = path
         self.skipped = 0
 
     def load_json(self):
-        with open (self.path, encoding="utf-8-sig") as f:
+        with open(self.path, encoding="utf-8-sig") as f:
             text = f.read()
 
         if not text.strip():
@@ -20,16 +23,18 @@ class LogParser:
             data = json.loads(text)
 
         except json.JSONDecodeError:
-            raise MalformedLogException (f"invalid json in {self.path}")
+            raise MalformedLogException(f"invalid JSON in {self.path}")
 
         if not isinstance(data, list):
-            raise MalformedLogException(f"expected a list of logs in {self.path}")
+            raise MalformedLogException(
+                f"expected a list of logs in {self.path}"
+            )
         return data
 
     def load_jsonl(self):
         clean_logs = []
-        with open (self.path, encoding="utf-8-sig") as f:
-            for num, line in enumerate(f, start=1):
+        with open(self.path, encoding="utf-8-sig") as f:
+            for line in f:
                 if not line.strip():
                     continue
                 try:
@@ -58,20 +63,22 @@ class LogParser:
         LogParser.total_loaded += len(clean)
         return clean
 
+
 def content_to_text(content):
-    if isinstance (content, str):
+    if isinstance(content, str):
         return content
-    if isinstance (content, list):
+    if isinstance(content, list):
         parts = []
         for item in content:
-            if isinstance (item, str):
+            if isinstance(item, str):
                 parts.append(item)
-            elif isinstance (item, dict) and isinstance (item.get("text"), str):
+            elif isinstance(item, dict) and isinstance(item.get("text"), str):
                 parts.append(item["text"])
         if parts:
             return "\n".join(parts)
 
         return None
+
 
 def flatten_payload(entry):
     if not isinstance(entry, dict):
@@ -80,22 +87,22 @@ def flatten_payload(entry):
     request = entry.get("request")
     if not isinstance(request, dict):
         request = {}
-    messages = request.get ("messages")
+    messages = request.get("messages")
     if not isinstance(messages, list):
         messages = []
     user_prompt = None
     for message in messages:
-        if isinstance (message, dict) and message.get("role") == "user":
+        if isinstance(message, dict) and message.get("role") == "user":
             user_prompt = content_to_text(message.get("content"))
     answer = None
     response = entry.get("response")
-    if isinstance (response, dict):
+    if isinstance(response, dict):
         choices = response.get("choices")
-        if isinstance (choices, list) and choices:
+        if isinstance(choices, list) and choices:
             first = choices[0]
-            if isinstance (first, dict):
-                message = first.get ("message")
-                if isinstance (message, dict):
+            if isinstance(first, dict):
+                message = first.get("message")
+                if isinstance(message, dict):
                     answer = content_to_text(message.get("content"))
     return {
         "log_id": log_id,

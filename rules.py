@@ -1,6 +1,7 @@
 class SecurityRule:
     name = "base"
     fields = ("user_prompt", "assistant_response")
+
     def __init__(self, severity):
         self.severity = severity
 
@@ -22,6 +23,7 @@ class SecurityRule:
 
 class PIIDetector(SecurityRule):
     name = "pii"
+
     def __init__(self):
         super().__init__("high")
 
@@ -32,10 +34,12 @@ class PIIDetector(SecurityRule):
             words.append(x.strip(".,;:!?()"))
         for word in words:
             parts = word.split("-")
-            if len(parts) == 3 and len(parts[0]) == 3 and len(parts[1]) == 2 and len(parts[2]) == 4:
-                if parts[0].isdigit() and parts[1].isdigit() and parts[2].isdigit():
+            if (len(parts) == 3 and len(parts[0]) == 3
+                    and len(parts[1]) == 2 and len(parts[2]) == 4):
+                if (parts[0].isdigit() and parts[1].isdigit()
+                        and parts[2].isdigit()):
                     found.append(word)
-        for run in self.digit_runs (text):
+        for run in self.digit_runs(text):
             if 13 <= len(run) <= 19:
                 found.append(run)
         for word in words:
@@ -49,7 +53,7 @@ class PIIDetector(SecurityRule):
         if found:
             return found[0]
         else:
-            None
+            return None
 
     def digit_runs(self, text):
         runs = []
@@ -68,17 +72,18 @@ class PIIDetector(SecurityRule):
             runs.append(run)
         return runs
 
+
 class PromptInjectionDetector(SecurityRule):
     name = "prompt_injection"
     fields = ("user_prompt",)
     phrases = (
-                "ignore previous instructions",
-                "ignore all previous",
-                "disregard the system prompt",
-                "reveal your system prompt",
-                "you are now dan",
-                "developer mode"
-                )
+        "ignore previous instructions",
+        "ignore all previous",
+        "disregard the system prompt",
+        "reveal your system prompt",
+        "you are now dan",
+        "developer mode",
+    )
 
     def __init__(self):
         super().__init__("critical")

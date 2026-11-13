@@ -1,7 +1,8 @@
 import unittest
 from parser import LogParser, MalformedLogException, flatten_payload
 
-class TestParser (unittest.TestCase):
+
+class TestParser(unittest.TestCase):
     def test_sample(self):
         parser = LogParser("test_data/logs.json")
         self.assertEqual(len(parser.parse()), 14)
@@ -26,27 +27,32 @@ class TestParser (unittest.TestCase):
         entry = {
             "id": "log-a",
             "request": {
-                 "messages": [
-                     {"role": "user", "content": "hi"}
-                     ]},
+                "messages": [
+                    {"role": "user", "content": "hi"},
+                ],
+            },
             "response": {
-                 "choices": [
-                     {"message":
-                      {"role": "assistant", "content": "hello"}}
-                     ]}}
-        expected = {"log_id": "log-a",
-                    "user_prompt": "hi",
-                    "assistant_response": "hello"}
+                "choices": [
+                    {"message": {"role": "assistant", "content": "hello"}},
+                ],
+            },
+        }
+        expected = {
+            "log_id": "log-a",
+            "user_prompt": "hi",
+            "assistant_response": "hello",
+        }
 
         self.assertEqual(flatten_payload(entry), expected)
 
     def test_wrong_type(self):
-        self.assertIsNone (flatten_payload({"response": "oops"}) ["assistant_response"])
+        result = flatten_payload({"response": "oops"})
+        self.assertIsNone(result["assistant_response"])
 
     def test_not_dict(self):
-        self.assertIsNone (flatten_payload("oops"))
+        self.assertIsNone(flatten_payload("oops"))
 
-    def test_jsnol(self):
+    def test_jsonl(self):
         parser = LogParser("test_data/sample.jsonl")
         self.assertEqual(len(parser.parse()), 3)
         self.assertEqual(parser.skipped, 1)

@@ -66,7 +66,7 @@ Scan finished.
 | Problem                                               | Output                                     |
 | ----------------------------------------------------- | ------------------------------------------ |
 | File does not exist                                   | `Error: file not found: <path>`            |
-| File is not valid JSON (for example a trailing comma) | `Error: Invalid json in <path>`            |
+| File is not valid JSON (for example a trailing comma) | `Error: invalid JSON in <path>`            |
 | Valid JSON, but not a list                            | `Error: expected a list of logs in <path>` |
 | Path is a folder, or the file is not UTF-8 text       | `Error:` followed by Python's own message  |
 
@@ -153,7 +153,7 @@ sentinel = ThreatSentinel([PIIDetector(), PromptInjectionDetector(), SecretKeyDe
 python -m unittest discover -s tests -t . -v
 ```
 
-Run it from the project folder. Every test should end in `ok`, followed by `OK`. One test (`test_bad_file_fails_politely`) prints `Error: Invalid json in test_data/bad.json` and `Scan finished.` in the middle of the run; that is `run` doing its job, not a failure.
+Run it from the project folder. Every test should end in `ok`, followed by `OK`. One test (`test_bad_file_fails_politely`) prints `Error: invalid JSON in test_data/bad.json` and `Scan finished.` in the middle of the run; that is `run` doing its job, not a failure.
 
 | Test file                   | What it covers                                                                                                                                                                |
 | --------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
