@@ -1,1 +1,2 @@
-# SALSA uses only the Python standard library; no third-party packages are required.
+# SALSA uses only the Python standard library (json, sys, datetime, unittest);
+# no third-party packages are required. Developed and tested on Python 3.13.
