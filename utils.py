@@ -13,25 +13,21 @@ def mask(text):
     else:
         return "****"
 
-def risk_score (incidents):
+def risk_score(incidents):
     total = 0
     for incident in incidents:
         total += severity_score.get(incident["severity"], 0)
 
     return total
 
-def risk_level (score):
+def risk_level(score):
     if score >= 10:
         return "HIGH RISK"
-    else: 
+    else:
         return "LOW RISK"
 
-def format_incident (incident):
+def format_incident(incident):
     return f"[{incident['severity'].upper()}] {incident['log_id']} {incident['rule']} -> {incident['evidence']}"
 
 def timestamp():
     return datetime.datetime.now().isoformat()
-
-
-
-

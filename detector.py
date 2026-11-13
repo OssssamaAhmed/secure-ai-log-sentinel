@@ -4,14 +4,13 @@ class ThreatSentinel:
     def __init__(self, rules):
         self.rules = rules
 
-    def analyze (self, logs):
+    def analyze(self, logs):
         incidents = []
-        for index, log in enumerate(logs):
+        for log in (logs):
             for rule in self.rules:
                 found = rule.evidence(log)
                 if found is None:
                     continue
-                key = (index, rule.name)
                 if rule.name == "pii":
                     found = mask(found)
 
@@ -31,15 +30,3 @@ class ThreatSentinel:
             severity = incident["severity"]
             counts[severity] = counts.get(severity, 0) + 1
         return counts
-
-            
-
-
-
-
-                
-
-        
-        
-                
-            

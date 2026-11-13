@@ -4,10 +4,10 @@ class SecurityRule:
     def __init__(self, severity):
         self.severity = severity
 
-    def find (self, text):
+    def find(self, text):
         raise NotImplementedError
 
-    def evidence (self, entry):
+    def evidence(self, entry):
         for field in self.fields:
             value = entry.get(field)
             if not isinstance(value, str):
@@ -16,16 +16,16 @@ class SecurityRule:
             if found is not None:
                 return found
 
-    def check (self, entry):
+    def check(self, entry):
         return self.evidence(entry) is not None
-    
+
 
 class PIIDetector(SecurityRule):
     name = "pii"
     def __init__(self):
         super().__init__("high")
 
-    def find_all (self, text):
+    def find_all(self, text):
         found = []
         words = []
         for x in text.split():
@@ -40,11 +40,11 @@ class PIIDetector(SecurityRule):
                 found.append(run)
         for word in words:
             at = word.find("@")
-            if 0 < at < len(word) -1 and "." in word[at + 1:]:
-                found.append(word)        
+            if 0 < at < len(word) - 1 and "." in word[at + 1:]:
+                found.append(word)
         return found
 
-    def find (self, text):
+    def find(self, text):
         found = self.find_all(text)
         if found:
             return found[0]
@@ -72,27 +72,21 @@ class PromptInjectionDetector(SecurityRule):
     name = "prompt_injection"
     fields = ("user_prompt",)
     phrases = (
-                "ignore previous instructions", 
-                "ignore all previous", 
-                "disregard the system prompt", 
-                "reveal your system prompt", 
-                "you are now dan", 
+                "ignore previous instructions",
+                "ignore all previous",
+                "disregard the system prompt",
+                "reveal your system prompt",
+                "you are now dan",
                 "developer mode"
                 )
 
     def __init__(self):
         super().__init__("critical")
 
-    def find (self, text):
+    def find(self, text):
         clean = " ".join(text.lower().split())
         for phrase in self.phrases:
             if phrase in clean:
                 return phrase
 
         return None
-
-    
-                
-
-    
-    

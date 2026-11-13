@@ -26,10 +26,10 @@ class LogParser:
             raise MalformedLogException(f"expected a list of logs in {self.path}")
         return data
 
-    def load_jsonl (self):
+    def load_jsonl(self):
         clean_logs = []
         with open (self.path, encoding="utf-8-sig") as f:
-            for num, line in enumerate(f, start=1): 
+            for num, line in enumerate(f, start=1):
                 if not line.strip():
                     continue
                 try:
@@ -40,7 +40,7 @@ class LogParser:
                     continue
         return clean_logs
 
-    def parse (self):
+    def parse(self):
         if self.path.endswith("jsonl"):
             raw = self.load_jsonl()
         else:
@@ -57,8 +57,8 @@ class LogParser:
 
         LogParser.total_loaded += len(clean)
         return clean
-            
-def content_to_text (content):
+
+def content_to_text(content):
     if isinstance (content, str):
         return content
     if isinstance (content, list):
@@ -102,15 +102,3 @@ def flatten_payload(entry):
         "user_prompt": user_prompt,
         "assistant_response": answer
     }
-
-
-
-
-
-
-
-
-        
-
-        
-

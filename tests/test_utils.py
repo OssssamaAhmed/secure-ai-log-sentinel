@@ -6,7 +6,7 @@ class Testutils(unittest.TestCase):
         self.assertEqual(mask("123-45-6789"), "*******6789")
         self.assertEqual(mask("abc"), "****")
 
-    def test_risk_scoring (self):
+    def test_risk_scoring(self):
         self.assertEqual(risk_score([{"severity": 'critical'}]), 10)
         self.assertEqual(risk_level(10), "HIGH RISK")
         self.assertEqual(risk_level(5), "LOW RISK")
@@ -16,5 +16,3 @@ class Testutils(unittest.TestCase):
 
     def test_timestamp(self):
         self.assertIsInstance(timestamp(), str)
-
-        
