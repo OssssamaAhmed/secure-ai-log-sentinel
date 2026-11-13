@@ -37,5 +37,9 @@ class TestPipeline (unittest.TestCase):
         incidents = sentinel.analyze([first, second])
         self.assertEqual(len(incidents), 2)
 
+    def test_duplicate_by_position (self):
+        duplicate_logs = [{"log_id": 'log-001', "user_prompt": "My SSN is 123-45-6789"}, {"log_id": 'log-001', "user_prompt": "My SSN is 123-45-6780"}]
+        incidents = self.sentinel.analyze(duplicate_logs)
+        self.assertEqual(len(incidents), 2)
 
 
