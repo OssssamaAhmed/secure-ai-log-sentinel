@@ -1,4 +1,5 @@
 import unittest
+from utils import timestamp
 from utils import mask, risk_score, risk_level, format_incident
 class Testutils(unittest.TestCase):
     def test_mask(self):
@@ -13,3 +14,7 @@ class Testutils(unittest.TestCase):
     def test_format_incidents(self):
         self.assertEqual(format_incident({"log_id": "log-001", "rule": "pii", "severity": "high", "evidence": "****6789"}), "[HIGH] log-001 pii -> ****6789")
 
+    def test_timestamp(self):
+        self.assertIsInstance(timestamp(), str)
+
+        

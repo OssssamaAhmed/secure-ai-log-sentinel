@@ -1,3 +1,5 @@
+import datetime
+
 severity_score = {
     "critical": 10,
     "high": 7,
@@ -26,5 +28,10 @@ def risk_level (score):
 
 def format_incident (incident):
     return f"[{incident['severity'].upper()}] {incident['log_id']} {incident['rule']} -> {incident['evidence']}"
+
+def timestamp():
+    return datetime.datetime.now().isoformat()
+
+
 
 
