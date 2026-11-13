@@ -10,7 +10,7 @@ class LogParser:
         self.skipped = 0
 
     def load_json(self):
-        with open (self.path, encoding="utf-8") as f:
+        with open (self.path, encoding="utf-8-sig") as f:
             text = f.read()
 
         if not text.strip():
@@ -23,12 +23,12 @@ class LogParser:
             raise MalformedLogException (f"Invalid json in {self.path}")
 
         if not isinstance(data, list):
-            raise MalformedLogException
+            raise MalformedLogException(f"expected a list of logs in {self.path}")
         return data
 
     def load_jsonl (self):
         clean_logs = []
-        with open (self.path, encoding="utf-8") as f:
+        with open (self.path, encoding="utf-8-sig") as f:
             for num, line in enumerate(f, start=1): 
                 if not line.strip():
                     continue

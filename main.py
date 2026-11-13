@@ -28,6 +28,9 @@ def run(path):
     except MalformedLogException as err:
         print (f"Error: {err}")
         return 1
+    except (OSError, UnicodeDecodeError) as err:
+        print (f"Error: {err}")
+        return 1
     finally:
         print ("Scan finished")
 
